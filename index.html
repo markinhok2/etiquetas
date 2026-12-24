@@ -124,9 +124,9 @@ function artwork(item,klass="art"){
  if(s && size<2.8){const candidate=[p,...splitTwo(s)];if(candidate.length===3){const csize=fitSize(candidate,2.85);if(csize>size+.05){lines=candidate;size=csize;}}}
  let lineHeight=lines.length===3?3.12:4.05;
  let baselines=lines.map((_,i)=>6+size*.34+(i-(lines.length-1)/2)*lineHeight);
- const right=item.iconSide==="right",textX=right?26.35:13.65,iconX=right?29.375:1.625,dividerX=right?28:12;
+ const right=item.iconSide==="right",textX=right?26.35:13.65,iconX=right?29.1:1.35,dividerX=right?28:12;
  const text=lines.map((line,i)=>'<text x="'+textX+'" text-anchor="'+(right?"end":"start")+'" y="'+baselines[i].toFixed(3)+'" font-size="'+size.toFixed(3)+'">'+escapeXML(line)+'</text>').join("");
- return '<svg class="'+klass+'" xmlns="http://www.w3.org/2000/svg" width="40mm" height="12mm" viewBox="0 0 40 12" role="img" aria-label="'+escapeXML(p+(s?" "+s:""))+'"><rect width="40" height="12" fill="white"/><g transform="translate('+iconX+' 1.5) scale(.375)" fill="black">'+ICONS[item.icon].svg+'</g><path d="M'+dividerX+' 2.15v7.7" stroke="black" stroke-width=".22" stroke-linecap="round"/><g font-family="Arial, Helvetica, sans-serif" font-weight="700" fill="black">'+text+'</g></svg>';
+ return '<svg class="'+klass+'" xmlns="http://www.w3.org/2000/svg" width="40mm" height="12mm" viewBox="0 0 40 12" role="img" aria-label="'+escapeXML(p+(s?" "+s:""))+'"><rect width="40" height="12" fill="white"/><g transform="translate('+iconX+' 1.15) scale(.3979)" fill="black">'+ICONS[item.icon].svg+'</g><path d="M'+dividerX+' 2.15v7.7" stroke="black" stroke-width=".22" stroke-linecap="round"/><g font-family="Arial, Helvetica, sans-serif" font-weight="700" fill="black">'+text+'</g></svg>';
 }
 const groupNames={left:"Lado esquerdo do quadro",right:"Lado direito do quadro",extra:"Etiquetas adicionais"};
 function visibleLabels(){const q=norm($("search").value.trim()),side=$("sideFilter").value,icon=$("iconFilter").value;return labels.filter(x=>(side==="all"||x.side===side)&&(icon==="all"||x.icon===icon)&&(!q||norm(x.primary+" "+x.secondary+" "+ICONS[x.icon].name).includes(q)));}
@@ -166,7 +166,7 @@ function crc32(bytes){let crc=0xffffffff;for(const b of bytes){crc^=b;for(let j=
 async function pngDpi(blob){
  const source=new Uint8Array(await blob.arrayBuffer()), view=new DataView(source.buffer);
  const chunk=new Uint8Array(21), d=new DataView(chunk.buffer);
- d.setUint32(0,9);chunk.set([112,72,89,115],4);d.setUint32(8,8000);d.setUint32(12,8000);chunk[16]=1;d.setUint32(17,crc32(chunk.subarray(4,17)));
+ d.setUint32(0,9);chunk.set([112,72,89,115],4);d.setUint32(8,23622);d.setUint32(12,23622);chunk[16]=1;d.setUint32(17,crc32(chunk.subarray(4,17)));
  const chunks=[source.subarray(0,8)];let i=8;while(i+12<=source.length){const len=view.getUint32(i),type=String.fromCharCode(...source.subarray(i+4,i+8));if(type!=="pHYs")chunks.push(source.subarray(i,i+len+12));if(type==="IHDR")chunks.push(chunk);i+=len+12;}return new Blob(chunks,{type:"image/png"});
 }
 // No iOS, downloads vão para o app Arquivos; só a folha de compartilhamento oferece "Salvar Imagem" (Fotos).
@@ -176,27 +176,12 @@ async function savePng(blob,name){
  if(isIOS&&navigator.canShare?.({files:[file]})){
  try{await navigator.share({files:[file]});return;}catch(error){if(error.name==="AbortError")return;}
  }
- download(blob,name);toast("PNG exportado para a Niimbot D110.");
-}
-// Niimbot D110: 8 pontos/mm (203 DPI), só preto ou branco. O PNG sai com 1 pixel por ponto
-// (320 × 96), para o app não precisar redimensionar nem converter tons de cinza.
-const DOTS_W=320,DOTS_H=96,OVERSAMPLE=4;
-function toPrinterDots(image){
- const big=document.createElement("canvas");big.width=DOTS_W*OVERSAMPLE;big.height=DOTS_H*OVERSAMPLE;
- const b=big.getContext("2d",{willReadFrequently:true});b.fillStyle="#fff";b.fillRect(0,0,big.width,big.height);b.drawImage(image,0,0,big.width,big.height);
- const src=b.getImageData(0,0,big.width,big.height).data,c=document.createElement("canvas");c.width=DOTS_W;c.height=DOTS_H;
- const context=c.getContext("2d"),dots=context.createImageData(DOTS_W,DOTS_H);
- for(let y=0;y<DOTS_H;y++)for(let x=0;x<DOTS_W;x++){
- let sum=0;for(let j=0;j<OVERSAMPLE;j++)for(let i=0;i<OVERSAMPLE;i++)sum+=src[((y*OVERSAMPLE+j)*big.width+x*OVERSAMPLE+i)*4];
- const v=sum/(OVERSAMPLE*OVERSAMPLE)<128?0:255,o=(y*DOTS_W+x)*4;dots.data[o]=dots.data[o+1]=dots.data[o+2]=v;dots.data[o+3]=255;
- }
- context.putImageData(dots,0,0);return c;
+ download(blob,name);toast("PNG exportado em 600 DPI.");
 }
 async function exportPng(item){
- const svg=artwork(item,"label").replace('width="40mm" height="12mm"','width="'+DOTS_W*OVERSAMPLE+'" height="'+DOTS_H*OVERSAMPLE+'"');
- const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
- try{const image=new Image();image.src=url;await image.decode();const c=toPrinterDots(image);
- const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error("PNG indisponível")),"image/png"));await savePng(await pngDpi(blob),filename(item)+"-40x12mm-203dpi.png");
+ const url=URL.createObjectURL(svgBlob(item));
+ try{const image=new Image();image.src=url;await image.decode();const c=document.createElement("canvas");c.width=945;c.height=284;const context=c.getContext("2d");context.fillStyle="#fff";context.fillRect(0,0,c.width,c.height);context.drawImage(image,0,0,c.width,c.height);
+ const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error("PNG indisponível")),"image/png"));await savePng(await pngDpi(blob),filename(item)+"-40x12mm-600dpi.png");
  }catch(error){toast("Não foi possível exportar o PNG neste navegador. Use SVG ou impressão.");}finally{URL.revokeObjectURL(url)}
 }
 function preparePrint(){
