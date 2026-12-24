@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiquetas do quadro de energia</title>
+<style>
+:root{--bg:#f3f6f7;--ink:#172429;--muted:#667780;--line:#dce5e8;--accent:#126b62;--accent-hover:#0a514b;--white:#fff;--shadow:0 2px 12px #16343b08}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.5 Arial,Helvetica,sans-serif;color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #6fcbc0;outline-offset:2px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:23px 0}.head{max-width:1280px;margin:auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:14px}.brand-mark{width:46px;height:46px;border-radius:13px;background:var(--accent);display:grid;place-items:center;color:white}.brand-mark svg{width:26px;height:26px}.brand h1{font-size:23px;line-height:1.2;letter-spacing:-.6px;margin:0 0 4px}.brand p{margin:0;color:var(--muted);font-size:13px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.btn{border:1px solid var(--line);background:white;border-radius:9px;min-height:39px;padding:9px 14px;color:var(--ink);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}.btn:hover{background:#f5f8f8}.btn.primary{background:var(--accent);color:white;border-color:var(--accent)}.btn.primary:hover{background:var(--accent-hover)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn svg{width:16px;height:16px}.btn.small{min-height:30px;font-size:12px;padding:5px 9px;border-radius:7px}
+main{max-width:1280px;margin:auto;padding:25px 28px 50px}.metrics{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}.metric{display:flex;align-items:center;gap:9px;border-radius:10px;border:1px solid var(--line);background:white;padding:9px 13px;font-size:13px;color:var(--muted)}.metric strong{font-size:16px;color:var(--ink)}.metric.selected{background:#e7f4f0;border-color:#c8e6dd;color:#256f62}.metric.selected strong{color:#126b62}
+.settings{background:white;border:1px solid var(--line);border-radius:13px;padding:16px 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:var(--shadow);margin-bottom:20px}.field{display:flex;flex-direction:column;gap:5px}.field label,.field-label{font-size:12px;font-weight:bold;color:#50646c}.settings-left{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}.field input,.field select{width:100%;border:1px solid #c9d6da;border-radius:8px;padding:8px 11px;background:#fff;color:var(--ink);height:39px}.checkline{display:flex;align-items:center;gap:7px;min-height:39px;font-size:13px;color:var(--ink);cursor:pointer}.checkline input,input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0;flex-shrink:0}.settings-info{color:var(--muted);font-size:12px;max-width:405px;padding-bottom:4px}.settings-info b{color:var(--ink)}
+.section-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:20px 0 12px}.section-header h2{font-size:18px;margin:0;letter-spacing:-.3px}.filters{display:grid;grid-template-columns:minmax(140px,1fr) 180px 180px;gap:10px;flex:1;max-width:680px}.filters select,.filters input{min-width:0;width:100%;height:39px;padding:8px 11px;border-radius:8px;border:1px solid #c9d6da;background:white;color:var(--ink)}.selection-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.selection-tools .summary{color:var(--muted);font-size:12px;margin-left:auto}.group-title{display:flex;align-items:center;gap:9px;margin:22px 0 10px}.group-title h3{font-size:14px;margin:0;color:#31464d}.group-title span{font-size:12px;color:var(--muted);border:1px solid var(--line);background:white;border-radius:14px;padding:1px 8px}.group-title:after{content:"";height:1px;background:var(--line);flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}.circuit{background:white;border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--shadow);min-width:0;transition:border-color .15s}.circuit.checked{border-color:#b7d5cd}.card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;height:23px;margin-bottom:9px}.card-top label{display:flex;align-items:center;gap:7px;min-width:0;cursor:pointer;font-size:12px;color:#4d656c}.type-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card-top .card-controls{display:flex;align-items:center;gap:7px;flex-shrink:0}.card-top .flip-btn{color:var(--accent);padding:0 7px;min-height:25px;line-height:1;font-size:17px;background:#e7f4f0;border-color:#c8e6dd}.card-top .flip-btn:hover{background:#d5eae4}.group-title .flip-group{flex-shrink:0;font-weight:600;color:var(--accent)}.card-top .card-index{font-size:11px;color:#87979b;font-variant-numeric:tabular-nums}
+.label-stage{background:#f1f4f4;border:1px solid #e1e8e8;border-radius:9px;padding:13px;display:flex;justify-content:center;align-items:center;min-height:91px}.art{display:block;width:100%;max-width:280px;height:auto;aspect-ratio:40/12;border:1px solid #c3c9ca;box-shadow:0 1px 4px #00000012;background:#fff}.card-actions{display:flex;gap:6px;justify-content:space-between;align-items:center;margin-top:10px}.card-actions .btn{flex:1}.card-actions .icon-only{flex:0 0 auto;padding:6px 7px}.card-actions .icon-only:hover{color:#b02a2a;border-color:#e1b4b4}.empty{text-align:center;padding:50px 20px;background:white;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+.note{margin-top:23px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}.note b{color:var(--ink)}.note p{margin:0 0 5px}.note p:last-child{margin:0}.footer-actions{display:flex;justify-content:flex-end;margin-top:15px}
+dialog{width:min(500px,calc(100% - 28px));border:1px solid var(--line);border-radius:16px;padding:0;color:var(--ink);box-shadow:0 24px 80px #102d3550}dialog::backdrop{background:#14252970}.dialog-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.dialog-head h2{margin:0;font-size:18px}.dialog-body{padding:18px 20px;display:grid;gap:14px}.dialog-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.dialog-preview{display:flex;justify-content:center;padding:14px;background:#f0f4f4;border:1px solid var(--line);border-radius:10px}.dialog-preview .art{max-width:340px}.dialog-foot{display:flex;justify-content:flex-end;gap:8px;padding:15px 20px;border-top:1px solid var(--line)}.close{border:0;background:none;font-size:24px;color:var(--muted);padding:0 5px;line-height:1}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:10px 16px;background:#172429;color:#fff;border-radius:9px;box-shadow:0 4px 20px #0002;z-index:10;max-width:calc(100% - 24px);text-align:center;font-size:13px}.toast[hidden]{display:none}
+#printRoot{display:none}
+@media(max-width:700px){header{padding:17px 0}.head{padding:0 16px}.head .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.brand h1{font-size:20px}main{padding:18px 16px 35px}.settings{padding:13px}.settings-left{width:100%;gap:8px}.settings-left .field{flex:1;min-width:150px}.filters{max-width:none;flex-basis:100%;grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.selection-tools .summary{margin-left:0;width:100%}.cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.label-stage{padding:10px}.dialog-grid{grid-template-columns:1fr}}
+@media(max-width:440px){.cards{grid-template-columns:1fr 1fr;gap:8px}.circuit{padding:8px}.label-stage{padding:6px;min-height:62px}.card-actions{gap:4px}.card-actions .btn{font-size:11px;padding:4px 5px}.type-name{font-size:11px}.card-top{gap:4px}.card-index{display:none}.metric{padding:7px 9px}}
+@media print{
+ html,body{margin:0!important;padding:0!important;background:#fff!important;width:auto!important;height:auto!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #app,dialog,.toast{display:none!important}
+ #printRoot{display:grid!important;gap:3mm;grid-template-columns:repeat(4,40mm);align-content:start;justify-content:start}
+ #printRoot .print-label{width:40mm;height:12mm;position:relative;break-inside:avoid;page-break-inside:avoid;margin:0;padding:0;display:block}
+ #printRoot .print-label svg{display:block;width:40mm;height:12mm;max-width:none;border:0;box-shadow:none;overflow:hidden}
+ #printRoot.guides .print-label{outline:.15mm solid #a0a0a0;outline-offset:0}
+ #printRoot.roll{display:block!important;gap:0!important}
+ #printRoot.roll .print-label{break-after:page;page-break-after:always;outline:none!important}
+ #printRoot.roll .print-label:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+<style id="pageStyle">@page{size:A4 portrait;margin:10mm}</style>
+</head>
+<body>
+<div id="app">
+<header><div class="head"><div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m13 5-5 8h5l-2 6 5-9h-5z"/></svg></div><div><h1>Etiquetas do quadro de energia</h1><p>Identificação visual dos disjuntores • 40 × 12 mm</p></div></div><div class="actions"><button class="btn" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nova etiqueta</button><button class="btn primary" id="printBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z"/><path d="M17 11h1"/></svg>Imprimir selecionadas</button></div></div></header>
+<main>
+<div class="metrics"><div class="metric"><strong id="totalCount">27</strong> etiquetas</div><div class="metric selected"><strong id="selectedCount">27</strong> selecionadas</div><div class="metric"><strong>40 × 12</strong> mm</div></div>
+<section class="settings" aria-label="Configuração da impressão"><div class="settings-left"><div class="field"><label for="printMode">Formato de impressão</label><select id="printMode"><option value="a4">Folha A4 — várias etiquetas</option><option value="roll">Uma etiqueta por página — 40 × 12 mm</option></select></div><label class="checkline"><input type="checkbox" id="guides" checked> Guias de corte (A4)</label></div><div class="settings-info"><b>Impressão em tamanho real:</b> selecione escala 100%, desative cabeçalhos e rodapés e não ajuste à página. O modo individual depende do suporte da impressora ao papel personalizado.</div></section>
+<div class="section-header"><h2>Minhas etiquetas</h2><div class="filters"><input id="search" type="search" placeholder="Buscar etiqueta..." aria-label="Buscar etiqueta"><select id="sideFilter" aria-label="Lado do quadro"><option value="all">Todos os lados</option><option value="left">Lado esquerdo</option><option value="right">Lado direito</option><option value="extra">Adicionais</option></select><select id="iconFilter" aria-label="Tipo de circuito"><option value="all">Todos os tipos</option></select></div></div>
+<div class="selection-tools"><button class="btn small" id="selectAll">Marcar todas</button><button class="btn small" id="unselectAll">Desmarcar todas</button><button class="btn small" id="selectVisible">Marcar visíveis</button><button class="btn small" id="flipAll" title="Alternar o ícone de cada etiqueta entre esquerda e direita">↔ Inverter todos os ícones</button><span class="summary" id="visibleCount"></span></div>
+<div id="groups"></div>
+<div class="note"><p><b>Transcrição da foto:</b> “Suíte M” foi interpretada como suíte master, “S2” como suíte 2 e “ESCR” como escritório. O texto “Geral volume” foi preservado; “Lavanderia/” foi normalizado para “Lavanderia”. Confira essas identificações antes de imprimir.</p><p>Use ↔ para inverter o ícone de uma etiqueta, de um lado do quadro ou de todas as etiquetas. Edite o texto ou exporte PNG/SVG individualmente. Seu navegador salva as mudanças localmente quando permite armazenamento.</p></div>
+<div class="footer-actions"><button id="resetBtn" class="btn small">Restaurar etiquetas originais da foto</button></div>
+</main>
+</div>
+<div id="printRoot" aria-hidden="true"></div>
+<dialog id="editor"><form id="editForm"><div class="dialog-head"><h2 id="editorTitle">Editar etiqueta</h2><button type="button" class="close" id="closeEditor" aria-label="Fechar">×</button></div><div class="dialog-body">
+<div class="dialog-preview" id="editorPreview"></div>
+<div class="field"><label for="editPrimary">Texto principal</label><input id="editPrimary" required maxlength="50" placeholder="Ex.: Iluminação"></div>
+<div class="field"><label for="editSecondary">Complemento (opcional)</label><input id="editSecondary" maxlength="80" placeholder="Ex.: do corredor"></div>
+<div class="dialog-grid"><div class="field"><label for="editIcon">Pictograma</label><select id="editIcon"></select></div><div class="field"><label for="editSide">Posição no quadro</label><select id="editSide"><option value="left">Lado esquerdo</option><option value="right">Lado direito</option><option value="extra">Adicional</option></select></div><div class="field"><label for="editIconSide">Lado do ícone</label><select id="editIconSide"><option value="left">Ícone à esquerda</option><option value="right">Ícone à direita</option></select></div></div>
+</div><div class="dialog-foot"><button class="btn" type="button" id="cancelEdit">Cancelar</button><button type="submit" class="btn primary">Salvar etiqueta</button></div></form></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+"use strict";
+const ICONS = {
+ light:{name:"Iluminação",svg:'<path d="M9 18c0-2.3-1.2-3.5-2.6-5.1A7 7 0 1 1 17.6 13c-1.4 1.6-2.6 2.7-2.6 5z"/><path d="M9.4 20h5.2M10.7 22h2.6M2 8.5l2.2.8M22 8.5l-2.2.8"/>'},
+ outlet:{name:"Tomadas",svg:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8" cy="10" r="1.4" fill="black" stroke="none"/><circle cx="16" cy="10" r="1.4" fill="black" stroke="none"/><circle cx="12" cy="15.7" r="1.4" fill="black" stroke="none"/>'},
+ shower:{name:"Chuveiro",svg:'<path d="M4 6h6a4 4 0 0 1 4 4v1M2.4 3v6M9.2 13v-1a4.8 4.8 0 0 1 9.6 0v1z"/><path d="M10 16v1.8m4-1.8v1.8m4-1.8v1.8M12 20v1.5m4-1.5v1.5"/>'},
+ switch:{name:"Interruptor",svg:'<rect x="5" y="2.7" width="14" height="18.6" rx="2.4"/><rect x="8.3" y="6" width="7.4" height="12" rx="1.2"/><path d="M8.5 13h7M12 8.2v2.2"/>'},
+ curtain:{name:"Cortineiro",svg:'<path d="M2.5 3.5h19M4 4v16.5c3-1 4.6-4.5 5-7.5L10 4m10 0v16.5c-3-1-4.6-4.5-5-7.5L14 4M4 13h5m6 0h5"/>'},
+ sauna:{name:"Sauna",svg:'<path d="M5 15.5h14l-1 5H6zM6 13.2c-3-3 3-4.3 0-7.1M12 13.2c-3-3 3-4.3 0-7.1M18 13.2c-3-3 3-4.3 0-7.1"/>'},
+ spa:{name:"SPA",svg:'<path d="M3 13h18v2.8c0 2-1.6 3.7-3.6 3.7H6.6A3.6 3.6 0 0 1 3 15.8zM6 19.5v2m12-2v2M4.7 13V7.5a3 3 0 0 1 6 0"/><circle cx="15" cy="7" r="1.7"/><circle cx="19" cy="4" r="1.2"/>'},
+ main:{name:"Disjuntor geral",svg:'<rect x="4" y="2.8" width="16" height="18.4" rx="2"/><path d="M8.5 6.5h7M8.5 17.5h7"/><rect x="8" y="9" width="8" height="6" rx="1.5" fill="black" stroke="none"/>'},
+ boiler:{name:"Boiler / aquecedor",svg:'<rect x="5.5" y="3" width="13" height="16.5" rx="5"/><path d="M9 19.5v2m6-2v2M12 7.5c-1.7 2.4-3 3.5-3 5.1a3 3 0 0 0 6 0c0-1.6-1.3-2.7-3-5.1z"/>'},
+ dishwasher:{name:"Lava-louças",svg:'<rect x="3.5" y="3" width="17" height="18" rx="2"/><path d="M3.5 7h17M7 5h.1M10 5h.1M7 17h10"/><path d="M8 10.2v3.7a2.3 2.3 0 0 0 4.6 0v-3.7m-2.3 0v3m5.3-3v5.1M14.3 12.8h2.6"/>'},
+ washer:{name:"Lavanderia",svg:'<rect x="3.5" y="3" width="17" height="18" rx="2"/><path d="M3.5 7h17M7 5h.1M10 5h.1"/><circle cx="12" cy="14" r="4.7"/><path d="M8 14c1.5-1.8 3.2 1.8 5 0s2.5-1.1 3-.4"/>'},
+ ac:{name:"Ar-condicionado",svg:'<rect x="2.5" y="4.5" width="19" height="9" rx="2"/><path d="M5 11h14M7 16c0 2-2 2.5-2 4m7-4c0 2-2 2.5-2 4m7-4c0 2-2 2.5-2 4"/>'},
+ oven:{name:"Forno / cooktop",svg:'<rect x="3.5" y="3" width="17" height="18" rx="2"/><path d="M3.5 8h17M7 5.5h.1M12 5.5h.1M17 5.5h.1"/><rect x="6.5" y="11" width="11" height="7" rx="1"/>'},
+ gate:{name:"Portão / garagem",svg:'<path d="M3 21V8l9-5 9 5v13M6 21V10h12v11M6 14h12m-12 3.5h12"/>'},
+ pump:{name:"Bomba",svg:'<circle cx="11" cy="12" r="6"/><path d="M11 6V3h8v4h-3m-5 11v3m-4 0h8m0-9h6v4h-4"/><path d="m9 10 4 2-4 2z" fill="black"/>'},
+ generic:{name:"Circuito elétrico",svg:'<path d="m13.5 2-9 12h7l-1 8 9-12h-7z" fill="black" stroke="none"/>'}
+};
+const defaults = [
+ ["Iluminação","do corredor","light","left"],
+ ["Iluminação","Suíte master","light","left"],
+ ["Iluminação","Gourmet","light","left"],
+ ["Iluminação","Suíte 2","light","left"],
+ ["Iluminação","Cozinha","light","left"],
+ ["Iluminação","Sala / escr. / garagem","light","left"],
+ ["Iluminação","Suíte 1","light","left"],
+ ["Interruptor","Sala TV","switch","left"],
+ ["Cortineiro","Fase 1","curtain","left"],
+ ["Cortineiro","Fase 2","curtain","left"],
+ ["Tomadas","Banheiro suíte 2","outlet","left"],
+ ["Tomadas","Suíte 2 / corredor","outlet","left"],
+ ["Sauna","","sauna","left"],
+ ["SPA","","spa","left"],
+ ["Geral","Volume","main","left"],
+ ["Boiler","","boiler","left"],
+ ["Chuveiro","Suíte 1","shower","right"],
+ ["Chuveiro","Suíte 2","shower","right"],
+ ["Tomadas","Pia cozinha","outlet","right"],
+ ["Tomadas","Pia gourmet","outlet","right"],
+ ["Tomadas","Cozinha","outlet","right"],
+ ["Tomadas","Sala / escritório","outlet","right"],
+ ["Tomadas","Lava-louças","dishwasher","right"],
+ ["Tomadas","Lavanderia","washer","right"],
+ ["Tomadas","Suíte 1","outlet","right"],
+ ["Tomadas","Suíte master","outlet","right"],
+ ["Tomadas","Garagem","outlet","right"]
+];
+const KEY="quadro-energy-labels-v1";
+const $=id=>document.getElementById(id);
+const fresh=()=>defaults.map((v,i)=>({id:"orig-"+(i+1),primary:v[0],secondary:v[1],icon:v[2],side:v[3],iconSide:"left",selected:true}));
+let labels=fresh(), editingId=null, toastTimer;
+try {const saved=JSON.parse(localStorage.getItem(KEY)); if(Array.isArray(saved) && saved.every(x=>typeof x.primary==="string"&&typeof x.secondary==="string"&&ICONS[x.icon]&&["left","right","extra"].includes(x.side))) labels=saved.map(x=>({...x,iconSide:x.iconSide==="right"?"right":"left"}));} catch(_){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(labels));}catch(_){}}
+const escapeXML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
+function widthAtSize(text,size){ctx.font="700 "+(size*10)+"px Arial";return ctx.measureText(text).width/10;}
+function fitSize(lines,max){let s=max;for(const line of lines){const w=widthAtSize(line,s);if(w>24.7)s*=24.7/w;}return Math.max(.6,s);}
+function splitTwo(s){const slashParts=s.split("/").map(x=>x.trim()).filter(Boolean), parts=slashParts.length>1?slashParts:s.trim().split(/\s+/), join=slashParts.length>1?" / ":" "; if(parts.length<2)return [s];let best=null;for(let i=1;i<parts.length;i++){const a=parts.slice(0,i).join(join),b=parts.slice(i).join(join);const w=Math.max(widthAtSize(a,3),widthAtSize(b,3));if(!best||w<best.width)best={lines:[a,b],width:w};}return best?best.lines:[s];}
+function artwork(item,klass="art"){
+ const p=item.primary.trim(), s=item.secondary.trim();
+ let lines=s?[p,s]:[p], size=fitSize(lines,lines.length===1?4.25:3.52);
+ // When a long complement would otherwise become tiny, give it two lines.
+ if(s && size<2.8){const candidate=[p,...splitTwo(s)];if(candidate.length===3){const csize=fitSize(candidate,2.85);if(csize>size+.05){lines=candidate;size=csize;}}}
+ let lineHeight=lines.length===3?3.12:4.05;
+ let baselines=lines.map((_,i)=>6+size*.34+(i-(lines.length-1)/2)*lineHeight);
+ const right=item.iconSide==="right",textX=right?26.35:13.65,iconX=right?29.1:1.35,dividerX=right?28:12;
+ const text=lines.map((line,i)=>'<text x="'+textX+'" text-anchor="'+(right?"end":"start")+'" y="'+baselines[i].toFixed(3)+'" font-size="'+size.toFixed(3)+'">'+escapeXML(line)+'</text>').join("");
+ return '<svg class="'+klass+'" xmlns="http://www.w3.org/2000/svg" width="40mm" height="12mm" viewBox="0 0 40 12" role="img" aria-label="'+escapeXML(p+(s?" "+s:""))+'"><rect width="40" height="12" fill="white"/><g transform="translate('+iconX+' 1.15) scale(.3979)" fill="none" stroke="black" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ICONS[item.icon].svg+'</g><path d="M'+dividerX+' 2.15v7.7" stroke="black" stroke-width=".22" stroke-linecap="round"/><g font-family="Arial, Helvetica, sans-serif" font-weight="700" fill="black">'+text+'</g></svg>';
+}
+const groupNames={left:"Lado esquerdo do quadro",right:"Lado direito do quadro",extra:"Etiquetas adicionais"};
+function visibleLabels(){const q=norm($("search").value.trim()),side=$("sideFilter").value,icon=$("iconFilter").value;return labels.filter(x=>(side==="all"||x.side===side)&&(icon==="all"||x.icon===icon)&&(!q||norm(x.primary+" "+x.secondary+" "+ICONS[x.icon].name).includes(q)));}
+function invertIcons(items){items.forEach(item=>{item.iconSide=item.iconSide==="right"?"left":"right";});save();render();toast(items.length===1?"Ícone invertido.":items.length+" ícones invertidos.");}
+function refreshCount(){
+ $("totalCount").textContent=labels.length;
+ const n=labels.filter(x=>x.selected).length;$("selectedCount").textContent=n;
+ $("printBtn").disabled=!n;
+ $("visibleCount").textContent=visibleLabels().length+" de "+labels.length+" etiquetas visíveis";
+}
+function button(title,action,text,extra=""){return '<button type="button" class="btn small '+extra+'" data-action="'+action+'" title="'+title+'" aria-label="'+title+'">'+text+'</button>'}
+function render(){
+ const seen=visibleLabels(), root=$("groups");root.replaceChildren();
+ for(const side of ["left","right","extra"]){
+ const group=seen.filter(x=>x.side===side);if(!group.length)continue;
+ const section=document.createElement("section");section.innerHTML='<div class="group-title"><h3>'+groupNames[side]+'</h3><span>'+group.length+'</span><button type="button" class="btn small flip-group" data-flip-group="'+side+'" title="Inverter todos os ícones deste lado do quadro">↔ Inverter grupo</button></div><div class="cards"></div>';
+ const cards=section.querySelector(".cards");
+ for(const item of group){const index=labels.indexOf(item)+1;const card=document.createElement("article");card.className="circuit"+(item.selected?" checked":"");card.dataset.id=item.id;
+ card.innerHTML='<div class="card-top"><label><input type="checkbox" class="pick" '+(item.selected?"checked":"")+' aria-label="Selecionar '+escapeXML(item.primary+" "+item.secondary)+'"><span class="type-name">'+escapeXML(ICONS[item.icon].name)+'</span></label><div class="card-controls"><span class="card-index">'+String(index).padStart(2,"0")+'</span>'+button("Mover ícone para "+(item.iconSide==="right"?"a esquerda":"a direita"),"flip","↔","flip-btn")+'</div></div><div class="label-stage">'+artwork(item)+'</div><div class="card-actions">'+button("Editar etiqueta","edit","Editar")+button("Baixar imagem PNG","png","PNG")+button("Baixar arquivo vetorial SVG","svg","SVG")+button("Duplicar etiqueta","duplicate","⧉","icon-only")+button("Excluir etiqueta","delete","×","icon-only")+'</div>';cards.append(card)}
+ root.append(section);
+ }
+ if(!seen.length)root.innerHTML='<div class="empty">Nenhuma etiqueta encontrada. Altere a busca ou adicione uma etiqueta.</div>';
+ refreshCount();
+}
+function toast(message){$("toast").textContent=message;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,2600);}
+function makeId(){return "novo-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);}
+function draft(){return {primary:$("editPrimary").value,secondary:$("editSecondary").value,icon:$("editIcon").value,side:$("editSide").value,iconSide:$("editIconSide").value}}
+function preview(){const item=draft();if(!item.primary.trim())item.primary="Sua etiqueta";$("editorPreview").innerHTML=artwork(item);}
+function openEditor(item){
+ editingId=item?.id||null;$("editorTitle").textContent=item?"Editar etiqueta":"Nova etiqueta";
+ $("editPrimary").value=item?.primary||"";$("editSecondary").value=item?.secondary||"";$("editIcon").value=item?.icon||"light";$("editSide").value=item?.side||"extra";$("editIconSide").value=item?.iconSide||(labels.length&&labels.every(x=>x.iconSide==="right")?"right":"left");preview();$("editor").showModal();$("editPrimary").focus();
+}
+function filename(item){return norm(item.primary+" "+item.secondary).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"etiqueta"}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function svgBlob(item){return new Blob(['<?xml version="1.0" encoding="UTF-8"?>'+artwork(item,"label")],{type:"image/svg+xml;charset=utf-8"})}
+function crc32(bytes){let crc=0xffffffff;for(const b of bytes){crc^=b;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
+async function pngDpi(blob){
+ const source=new Uint8Array(await blob.arrayBuffer()), view=new DataView(source.buffer);
+ const chunk=new Uint8Array(21), d=new DataView(chunk.buffer);
+ d.setUint32(0,9);chunk.set([112,72,89,115],4);d.setUint32(8,23622);d.setUint32(12,23622);chunk[16]=1;d.setUint32(17,crc32(chunk.subarray(4,17)));
+ const chunks=[source.subarray(0,8)];let i=8;while(i+12<=source.length){const len=view.getUint32(i),type=String.fromCharCode(...source.subarray(i+4,i+8));if(type!=="pHYs")chunks.push(source.subarray(i,i+len+12));if(type==="IHDR")chunks.push(chunk);i+=len+12;}return new Blob(chunks,{type:"image/png"});
+}
+async function exportPng(item){
+ const url=URL.createObjectURL(svgBlob(item));
+ try{const image=new Image();image.src=url;await image.decode();const c=document.createElement("canvas");c.width=945;c.height=284;const context=c.getContext("2d");context.fillStyle="#fff";context.fillRect(0,0,c.width,c.height);context.drawImage(image,0,0,c.width,c.height);
+ const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error("PNG indisponível")),"image/png"));download(await pngDpi(blob),filename(item)+"-40x12mm-600dpi.png");toast("PNG exportado em 600 DPI.");
+ }catch(error){toast("Não foi possível exportar o PNG neste navegador. Use SVG ou impressão.");}finally{URL.revokeObjectURL(url)}
+}
+function preparePrint(){
+ const selected=labels.filter(x=>x.selected);
+ const roll=$("printMode").value==="roll",root=$("printRoot");root.className=(roll?"roll":"")+( $("guides").checked&&!roll?" guides":"");
+ $("pageStyle").textContent=roll?"@page{size:40mm 12mm;margin:0}":"@page{size:A4 portrait;margin:10mm}";
+ root.innerHTML=selected.map(x=>'<div class="print-label">'+artwork(x,"label")+'</div>').join("");
+}
+function printLabels(){if(!labels.some(x=>x.selected)){toast("Selecione pelo menos uma etiqueta.");return;}preparePrint();window.print();}
+for(const [key,icon] of Object.entries(ICONS)){for(const id of ["iconFilter","editIcon"]){const o=document.createElement("option");o.value=key;o.textContent=icon.name;$(id).append(o);}}
+for(const id of ["search","sideFilter","iconFilter"])$(id).addEventListener(id==="search"?"input":"change",render);
+$("groups").addEventListener("change",e=>{if(!e.target.classList.contains("pick"))return;const card=e.target.closest(".circuit"),item=labels.find(x=>x.id===card.dataset.id);if(!item)return;item.selected=e.target.checked;card.classList.toggle("checked",item.selected);save();refreshCount();});
+$("groups").addEventListener("click",e=>{const groupButton=e.target.closest("[data-flip-group]");if(groupButton){invertIcons(labels.filter(x=>x.side===groupButton.dataset.flipGroup));return;}const btn=e.target.closest("[data-action]");if(!btn)return;const item=labels.find(x=>x.id===btn.closest(".circuit").dataset.id);if(!item)return;switch(btn.dataset.action){
+ case "edit":openEditor(item);break;
+ case "flip":invertIcons([item]);break;
+ case "png":exportPng(item);break;
+ case "svg":download(svgBlob(item),filename(item)+"-40x12mm.svg");break;
+ case "duplicate":labels.splice(labels.indexOf(item)+1,0,{...item,id:makeId(),selected:true});save();render();toast("Etiqueta duplicada.");break;
+ case "delete":if(confirm('Excluir "'+item.primary+" "+item.secondary+'"?')){labels=labels.filter(x=>x.id!==item.id);save();render();}break;
+ }});
+$("flipAll").addEventListener("click",()=>invertIcons(labels));
+$("selectAll").addEventListener("click",()=>{labels.forEach(x=>x.selected=true);save();render()});
+$("unselectAll").addEventListener("click",()=>{labels.forEach(x=>x.selected=false);save();render()});
+$("selectVisible").addEventListener("click",()=>{visibleLabels().forEach(x=>x.selected=true);save();render()});
+$("addBtn").addEventListener("click",()=>openEditor(null));
+$("closeEditor").addEventListener("click",()=>$("editor").close());
+$("cancelEdit").addEventListener("click",()=>$("editor").close());
+for(const id of ["editPrimary","editSecondary","editIcon","editSide","editIconSide"])$(id).addEventListener(id.startsWith("editP")||id==="editSecondary"?"input":"change",preview);
+$("editForm").addEventListener("submit",e=>{e.preventDefault();const d=draft();d.primary=d.primary.trim();d.secondary=d.secondary.trim();if(!d.primary){$("editPrimary").focus();return;}if(editingId){const item=labels.find(x=>x.id===editingId);Object.assign(item,d);}else labels.push({...d,id:makeId(),selected:true});save();$("editor").close();render();toast("Etiqueta salva.");});
+$("printBtn").addEventListener("click",printLabels);
+window.addEventListener("beforeprint",preparePrint);
+$("printMode").addEventListener("change",()=>{$("guides").disabled=$("printMode").value==="roll";});
+$("resetBtn").addEventListener("click",()=>{if(confirm("Restaurar as 27 etiquetas originais da foto? As alterações locais serão descartadas.")){labels=fresh();$("search").value="";$("sideFilter").value="all";$("iconFilter").value="all";save();render();toast("Etiquetas originais restauradas.");}});
+render();
+</script>
+</body>
+</html>
