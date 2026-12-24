@@ -167,10 +167,19 @@ async function pngDpi(blob){
  d.setUint32(0,9);chunk.set([112,72,89,115],4);d.setUint32(8,23622);d.setUint32(12,23622);chunk[16]=1;d.setUint32(17,crc32(chunk.subarray(4,17)));
  const chunks=[source.subarray(0,8)];let i=8;while(i+12<=source.length){const len=view.getUint32(i),type=String.fromCharCode(...source.subarray(i+4,i+8));if(type!=="pHYs")chunks.push(source.subarray(i,i+len+12));if(type==="IHDR")chunks.push(chunk);i+=len+12;}return new Blob(chunks,{type:"image/png"});
 }
+// No iOS, downloads vão para o app Arquivos; só a folha de compartilhamento oferece "Salvar Imagem" (Fotos).
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+async function savePng(blob,name){
+ const file=new File([blob],name,{type:"image/png"});
+ if(isIOS&&navigator.canShare?.({files:[file]})){
+ try{await navigator.share({files:[file]});return;}catch(error){if(error.name==="AbortError")return;}
+ }
+ download(blob,name);toast("PNG exportado em 600 DPI.");
+}
 async function exportPng(item){
  const url=URL.createObjectURL(svgBlob(item));
  try{const image=new Image();image.src=url;await image.decode();const c=document.createElement("canvas");c.width=945;c.height=284;const context=c.getContext("2d");context.fillStyle="#fff";context.fillRect(0,0,c.width,c.height);context.drawImage(image,0,0,c.width,c.height);
- const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error("PNG indisponível")),"image/png"));download(await pngDpi(blob),filename(item)+"-40x12mm-600dpi.png");toast("PNG exportado em 600 DPI.");
+ const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error("PNG indisponível")),"image/png"));await savePng(await pngDpi(blob),filename(item)+"-40x12mm-600dpi.png");
  }catch(error){toast("Não foi possível exportar o PNG neste navegador. Use SVG ou impressão.");}finally{URL.revokeObjectURL(url)}
 }
 function preparePrint(){
