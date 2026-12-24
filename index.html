@@ -43,7 +43,7 @@ dialog{width:min(500px,calc(100% - 28px));border:1px solid var(--line);border-ra
 <div class="section-header"><h2>Minhas etiquetas</h2><div class="filters"><input id="search" type="search" placeholder="Buscar etiqueta..." aria-label="Buscar etiqueta"><select id="sideFilter" aria-label="Lado do quadro"><option value="all">Todos os lados</option><option value="left">Lado esquerdo</option><option value="right">Lado direito</option><option value="extra">Adicionais</option></select><select id="iconFilter" aria-label="Tipo de circuito"><option value="all">Todos os tipos</option></select></div></div>
 <div class="selection-tools"><button class="btn small" id="selectAll">Marcar todas</button><button class="btn small" id="unselectAll">Desmarcar todas</button><button class="btn small" id="selectVisible">Marcar visíveis</button><button class="btn small" id="flipAll" title="Alternar o ícone de cada etiqueta entre esquerda e direita">↔ Inverter todos os ícones</button><span class="summary" id="visibleCount"></span></div>
 <div id="groups"></div>
-<div class="note"><p><b>Transcrição da foto:</b> “Suíte M” foi interpretada como suíte master, “S2” como suíte 2 e “ESCR” como escritório. O texto “Geral volume” foi preservado; “Lavanderia/” foi normalizado para “Lavanderia”. Confira essas identificações antes de imprimir.</p><p>Use ↔ para inverter o ícone de uma etiqueta, de um lado do quadro ou de todas as etiquetas. Edite o texto ou exporte PNG individualmente, na horizontal ou na vertical. Seu navegador salva as mudanças localmente quando permite armazenamento.</p></div>
+<div class="note"><p><b>Transcrição da foto:</b> “Suíte M” foi interpretada como suíte master, “S2” como suíte 2 e “ESCR” como escritório. O texto “Geral volume” foi preservado; “Lavanderia/” foi normalizado para “Lavanderia”. Confira essas identificações antes de imprimir.</p><p>Use ↔ para inverter o ícone de uma etiqueta, de um lado do quadro ou de todas as etiquetas. Edite o texto ou exporte PNG individualmente. O PNG sai sempre deitado (40 × 12 mm), mesmo nas etiquetas verticais. Seu navegador salva as mudanças localmente quando permite armazenamento.</p></div>
 <div class="footer-actions"><button id="resetBtn" class="btn small">Restaurar etiquetas originais da foto</button></div>
 </main>
 </div>
@@ -118,8 +118,44 @@ const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
 function widthAtSize(text,size){ctx.font="700 "+(size*10)+"px Arial";return ctx.measureText(text).width/10;}
 function fitSize(lines,max){let s=max;for(const line of lines){const w=widthAtSize(line,s);if(w>24.7)s*=24.7/w;}return Math.max(.6,s);}
 function splitTwo(s){const slashParts=s.split("/").map(x=>x.trim()).filter(Boolean), parts=slashParts.length>1?slashParts:s.trim().split(/\s+/), join=slashParts.length>1?" / ":" "; if(parts.length<2)return [s];let best=null;for(let i=1;i<parts.length;i++){const a=parts.slice(0,i).join(join),b=parts.slice(i).join(join);const w=Math.max(widthAtSize(a,3),widthAtSize(b,3));if(!best||w<best.width)best={lines:[a,b],width:w};}return best?best.lines:[s];}
-// flat: mantém a etiqueta vertical deitada em 40 × 12 mm (modo de uma etiqueta por página).
+// Etiqueta vertical: letras maiúsculas em pé, empilhadas em colunas (principal à esquerda, complemento à direita).
+const glyphCache=new Map();
+function glyphBox(c){if(!glyphCache.has(c)){ctx.font="700 100px Arial";const m=ctx.measureText(c);glyphCache.set(c,{up:m.actualBoundingBoxAscent/100,down:m.actualBoundingBoxDescent/100});}return glyphCache.get(c);}
+// Posições em "em", pela altura real de cada letra: evita que cedilha e til se encostem.
+function stackColumn(text){
+ const glyphs=[];let y=0,gap=0;
+ for(const c of text.toUpperCase().match(/\s+|[^\s][.,]*/gu)||[]){
+ if(!c.trim()){gap+=.3;continue;}
+ const box=glyphBox(c);y+=gap+box.up;glyphs.push({c,y});y+=box.down;gap=.13;
+ }
+ return {glyphs,height:y};
+}
+// Todas as formas de quebrar o texto em até "max" colunas; a barra some quando cai na quebra.
+function columnBreaks(text,max){
+ const words=text.replace(/\//g," / ").trim().split(/\s+/).filter(Boolean),out=[];
+ (function walk(start,cols){
+ if(start>=words.length){if(cols.length)out.push(cols);return;}
+ if(cols.length===max)return;
+ for(let end=start+1;end<=words.length;end++){const part=words.slice(start,end).join(" ").replace(/^\/ ?| ?\/$/g,"");if(part)walk(end,[...cols,part]);}
+ })(0,[]);
+ return out.length?out:[[text]];
+}
+function verticalArtwork(item,klass,flat){
+ const p=item.primary.trim(),s=item.secondary.trim(),room=25.4;let best=null;
+ for(const a of columnBreaks(p,2))for(const b of s?columnBreaks(s,3):[[]]){
+ const cols=[...a,...b].map(stackColumn),height=Math.max(...cols.map(x=>x.height)),size=Math.min(4.6,room/height,10.4/(cols.length*1.12));
+ // Só usa mais colunas se a letra crescer de forma perceptível.
+ if(!best||size>best.size*(cols.length>best.cols.length?1.08:1)||(cols.length<best.cols.length&&size*1.08>=best.size))best={cols,height,size};
+ }
+ const {cols,height,size}=best,bottom=item.iconSide==="right",pitch=Math.min(size*1.3,10.8/cols.length),top=bottom?26.8-height*size:13.2;
+ const text=cols.map((col,i)=>col.glyphs.map(g=>'<text x="'+(6+(i-(cols.length-1)/2)*pitch).toFixed(3)+'" y="'+(top+g.y*size).toFixed(3)+'">'+escapeXML(g.c)+'</text>').join("")).join("");
+ const art='<g transform="translate(1.225 '+(bottom?29.1:1.35)+') scale(.3979)" fill="black">'+ICONS[item.icon].svg+'</g><path d="M2.15 '+(bottom?28:12)+'h7.7" stroke="black" stroke-width=".22" stroke-linecap="round"/><g font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="'+size.toFixed(3)+'" text-anchor="middle" fill="black">'+text+'</g>';
+ const w=flat?40:12,h=flat?12:40;
+ return '<svg class="'+klass+(flat?"":" vertical")+'" xmlns="http://www.w3.org/2000/svg" width="'+w+'mm" height="'+h+'mm" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+escapeXML(p+(s?" "+s:""))+'"><rect width="'+w+'" height="'+h+'" fill="white"/>'+(flat?'<g transform="translate(0 12) rotate(-90)">'+art+'</g>':art)+'</svg>';
+}
+// flat: mantém a etiqueta vertical deitada em 40 × 12 mm (PNG e modo de uma etiqueta por página), para não precisar girar no app da impressora.
 function artwork(item,klass="art",flat=false){
+ if(item.vertical)return verticalArtwork(item,klass,flat);
  const p=item.primary.trim(), s=item.secondary.trim();
  let lines=s?[p,s]:[p], size=fitSize(lines,lines.length===1?4.25:3.52);
  // When a long complement would otherwise become tiny, give it two lines.
@@ -128,8 +164,7 @@ function artwork(item,klass="art",flat=false){
  let baselines=lines.map((_,i)=>6+size*.34+(i-(lines.length-1)/2)*lineHeight);
  const right=item.iconSide==="right",textX=right?26.35:13.65,iconX=right?29.1:1.35,dividerX=right?28:12;
  const text=lines.map((line,i)=>'<text x="'+textX+'" text-anchor="'+(right?"end":"start")+'" y="'+baselines[i].toFixed(3)+'" font-size="'+size.toFixed(3)+'">'+escapeXML(line)+'</text>').join("");
- const upright=item.vertical&&!flat,w=upright?12:40,h=upright?40:12;
- return '<svg class="'+klass+(upright?" vertical":"")+'" xmlns="http://www.w3.org/2000/svg" width="'+w+'mm" height="'+h+'mm" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+escapeXML(p+(s?" "+s:""))+'"><rect width="'+w+'" height="'+h+'" fill="white"/><g'+(upright?' transform="translate(12 0) rotate(90)"':"")+'><g transform="translate('+iconX+' 1.15) scale(.3979)'+(item.vertical?" rotate(-90 12 12)":"")+'" fill="black">'+ICONS[item.icon].svg+'</g><path d="M'+dividerX+' 2.15v7.7" stroke="black" stroke-width=".22" stroke-linecap="round"/><g font-family="Arial, Helvetica, sans-serif" font-weight="700" fill="black">'+text+'</g></g></svg>';
+ return '<svg class="'+klass+'" xmlns="http://www.w3.org/2000/svg" width="40mm" height="12mm" viewBox="0 0 40 12" role="img" aria-label="'+escapeXML(p+(s?" "+s:""))+'"><rect width="40" height="12" fill="white"/><g transform="translate('+iconX+' 1.15) scale(.3979)" fill="black">'+ICONS[item.icon].svg+'</g><path d="M'+dividerX+' 2.15v7.7" stroke="black" stroke-width=".22" stroke-linecap="round"/><g font-family="Arial, Helvetica, sans-serif" font-weight="700" fill="black">'+text+'</g></svg>';
 }
 const groupNames={left:"Lado esquerdo do quadro",right:"Lado direito do quadro",extra:"Etiquetas adicionais"};
 function visibleLabels(){const q=norm($("search").value.trim()),side=$("sideFilter").value,icon=$("iconFilter").value;return labels.filter(x=>(side==="all"||x.side===side)&&(icon==="all"||x.icon===icon)&&(!q||norm(x.primary+" "+x.secondary+" "+ICONS[x.icon].name).includes(q)));}
@@ -164,7 +199,7 @@ function openEditor(item){
 }
 function filename(item){return norm(item.primary+" "+item.secondary).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"etiqueta"}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function svgBlob(item){return new Blob(['<?xml version="1.0" encoding="UTF-8"?>'+artwork(item,"label")],{type:"image/svg+xml;charset=utf-8"})}
+function svgBlob(item){return new Blob(['<?xml version="1.0" encoding="UTF-8"?>'+artwork(item,"label",true)],{type:"image/svg+xml;charset=utf-8"})}
 function crc32(bytes){let crc=0xffffffff;for(const b of bytes){crc^=b;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
 async function pngDpi(blob){
  const source=new Uint8Array(await blob.arrayBuffer()), view=new DataView(source.buffer);
@@ -183,8 +218,8 @@ async function savePng(blob,name){
 }
 async function exportPng(item){
  const url=URL.createObjectURL(svgBlob(item));
- try{const image=new Image();image.src=url;await image.decode();const c=document.createElement("canvas");c.width=item.vertical?284:945;c.height=item.vertical?945:284;const context=c.getContext("2d");context.fillStyle="#fff";context.fillRect(0,0,c.width,c.height);context.drawImage(image,0,0,c.width,c.height);
- const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error("PNG indisponível")),"image/png"));await savePng(await pngDpi(blob),filename(item)+(item.vertical?"-12x40mm":"-40x12mm")+"-600dpi.png");
+ try{const image=new Image();image.src=url;await image.decode();const c=document.createElement("canvas");c.width=945;c.height=284;const context=c.getContext("2d");context.fillStyle="#fff";context.fillRect(0,0,c.width,c.height);context.drawImage(image,0,0,c.width,c.height);
+ const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error("PNG indisponível")),"image/png"));await savePng(await pngDpi(blob),filename(item)+(item.vertical?"-vertical":"")+"-40x12mm-600dpi.png");
  }catch(error){toast("Não foi possível exportar o PNG neste navegador. Use SVG ou impressão.");}finally{URL.revokeObjectURL(url)}
 }
 function preparePrint(){
